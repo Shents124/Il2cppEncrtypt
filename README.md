@@ -1,82 +1,88 @@
-# Unity Global-metadata 源码映射文件加密
-- 可以实现 Android APK加固
-- 可以实现 iOS 混淆马甲包处理 ( 暂不公开 )
-- 可以实现 代码混淆
+# Mã hóa file ánh xạ mã nguồn Global-metadata của Unity
 
-## Unitypackage download
+- Có thể dùng để **gia cố (hardening) APK Android**
+- Có thể dùng để **xử lý vỏ bọc (vest package) obfuscation trên iOS** (tạm thời chưa công khai)
+- Có thể dùng để **làm rối mã (code obfuscation)**
+
+> Đây là bản dịch tiếng Việt của [README.md](./README.md) (gốc tiếng Trung), kèm bổ sung phần giải thích mã nguồn.
+
+## Tải Unitypackage
 
 [./plugins/EasyObfuscation.unitypackage](./plugins/EasyObfuscation.unitypackage)
 
-### 使用方法
+### Cách sử dụng
 
-导入Unitypackage到项目中 输出Android工程打包 即可
+Import Unitypackage vào project → xuất ra Android project → đóng gói là xong.
 ![](./README_RES/import.jpg)
 
-### 验证加密是否成功
+### Kiểm tra mã hóa có thành công không
 
-> 使用Il2CppDumper 检查是否能被破解
+> Dùng **Il2CppDumper** để kiểm tra xem có thể bị phá (crack) hay không.
 
-[bilibili 视频教程](https://www.bilibili.com/video/BV1CQ4y137Gs/?vd_source=144e0a15a312c88bfe222df707be48d5)
+[Video hướng dẫn trên bilibili](https://www.bilibili.com/video/BV1CQ4y137Gs/?vd_source=144e0a15a312c88bfe222df707be48d5)
 
-## global-metadata.dat是什么？
+---
 
-在Unity引擎中，global-metadata.dat是一种元数据文件，包含了编译后的IL代码所需要的所有信息，包括类型信息、方法信息、字段信息等等。它是一种二进制文件，通常保存在Unity工程的Data文件夹下的il2cpp目录中。
+## global-metadata.dat là gì?
 
-### global-metadata.dat的作用
+Trong engine Unity, `global-metadata.dat` là một loại **file metadata (siêu dữ liệu)**, chứa toàn bộ thông tin mà mã IL đã biên dịch cần đến — bao gồm thông tin kiểu (type), thông tin phương thức (method), thông tin trường (field), v.v. Nó là một **file nhị phân**, thường được lưu trong thư mục `il2cpp` bên trong thư mục `Data` của project Unity.
 
-global-metadata.dat文件的作用是为了在运行时将IL代码转换为C++代码。IL2CPP（Intermediate Language to C++）是一种Unity引擎的构建选项，它可以将C#代码编译为IL代码，然后再将IL代码转换为C++代码，从而提高游戏的性能和安全性。
+### Tác dụng của global-metadata.dat
 
-在转换过程中，global-metadata.dat文件是非常重要的，它包含了编译后的IL代码所需要的所有信息。IL2CPP将global-metadata.dat文件中的元数据信息与转换后的C++代码进行关联，使得C++代码可以在运行时正确地调用和访问IL代码。
+Tác dụng của file `global-metadata.dat` là để **chuyển đổi mã IL sang mã C++ lúc runtime**. IL2CPP (Intermediate Language to C++) là một tùy chọn build của Unity engine, nó biên dịch mã C# thành mã IL, rồi lại chuyển mã IL thành mã C++, từ đó nâng cao hiệu năng và tính bảo mật của game.
 
-### global-metadata.dat的底层原理
+Trong quá trình chuyển đổi, file `global-metadata.dat` cực kỳ quan trọng, vì nó chứa toàn bộ thông tin mà mã IL đã biên dịch cần. IL2CPP **liên kết** thông tin metadata trong file `global-metadata.dat` với mã C++ đã chuyển đổi, giúp mã C++ có thể gọi và truy cập mã IL một cách chính xác lúc chạy.
 
-在Unity引擎中，global-metadata.dat文件的生成是通过IL2CPP工具链完成的。IL2CPP将编译后的IL代码解析成一个个结构体，这些结构体包含了IL代码的类型信息、方法信息、字段信息等等。然后，IL2CPP将这些结构体存储到一个二进制文件中，即global-metadata.dat文件。
+### Nguyên lý tầng thấp (low-level) của global-metadata.dat
 
-在运行时，IL2CPP会将global-metadata.dat文件加载到内存中，并将元数据信息与转换后的C++代码进行关联。当C++代码需要访问IL代码的类型信息、方法信息、字段信息等等时，IL2CPP会根据global-metadata.dat文件中的元数据信息，从内存中获取相应的信息，并将其转换为C++代码。
+Trong Unity engine, file `global-metadata.dat` được sinh ra thông qua toolchain IL2CPP. IL2CPP phân tích (parse) mã IL đã biên dịch thành từng struct (cấu trúc dữ liệu), các struct này chứa thông tin kiểu, thông tin phương thức, thông tin trường... của mã IL. Sau đó, IL2CPP lưu các struct này vào một file nhị phân, chính là file `global-metadata.dat`.
 
-### 反编译和修改
+Lúc runtime, IL2CPP sẽ **nạp file `global-metadata.dat` vào bộ nhớ**, và liên kết thông tin metadata với mã C++ đã chuyển đổi. Khi mã C++ cần truy cập thông tin kiểu, phương thức, trường... của mã IL, IL2CPP sẽ dựa vào thông tin metadata trong file `global-metadata.dat`, lấy thông tin tương ứng từ bộ nhớ và chuyển nó thành mã C++.
 
-Global-metadata.dat文件也可以被反编译，以获取游戏项目的元数据信息。这对于游戏开发者和研究人员来说是非常有用的，因为他们可以在不需要访问代码的情况下了解游戏的结构和实现细节。不过需要注意的是，修改Global-metadata.dat文件可能会导致游戏的运行出现问题或不正常，因此除非有必要，一般不建议修改。
+### Dịch ngược (decompile) và chỉnh sửa
 
-下方我们看下Global-metadata.dat在Unity当中的调用。
+File `global-metadata.dat` cũng **có thể bị dịch ngược** để lấy thông tin metadata của project game. Điều này rất hữu ích cho lập trình viên game và nhà nghiên cứu, vì họ có thể hiểu cấu trúc và chi tiết triển khai của game mà không cần truy cập mã nguồn. Tuy nhiên cần lưu ý rằng việc chỉnh sửa file `global-metadata.dat` có thể khiến game chạy lỗi hoặc bất thường, nên trừ khi thật sự cần thiết, thường không khuyến khích chỉnh sửa.
+
+Bên dưới ta xem cách `global-metadata.dat` được gọi trong Unity.
 ![](./README_RES/global-metadata-cpp.jpg)
-我们看到MetadataCache的Initialize()接口调用了这个文件，而这个接口的调用时机就是游戏启动的时候，然后Initialize接口就会解析这个文件的信息，然后缓存起来供后续使用。
+Ta thấy interface `Initialize()` của `MetadataCache` gọi tới file này, và thời điểm gọi interface này chính là **lúc game khởi động**. Sau đó interface `Initialize` sẽ phân tích thông tin của file này rồi **cache lại** để dùng cho các lần sau.
 
-### Global-metadata.dat文件的安全性
+### Tính bảo mật của file global-metadata.dat
 
-由于Global-metadata.dat文件包含了游戏项目的元数据信息，因此它也包含了一些敏感信息，如类名、方法名等。这些信息可以被黑客用来进行反编译和破解游戏，因此需要注意保护文件的安全性。
+Vì file `global-metadata.dat` chứa thông tin metadata của project game, nên nó cũng chứa một số **thông tin nhạy cảm**, như tên class, tên phương thức... Những thông tin này có thể bị hacker dùng để dịch ngược và crack game, do đó cần chú ý bảo vệ tính an toàn của file.
 
-一般来说，Unity引擎会将Global-metadata.dat文件加密，以防止它被直接访问和修改。只有在运行时，引擎才会将文件解密并加载到内存中。这种加密方式可以一定程度上保护文件的安全性，但并不能完全防止黑客的攻击。因此，游戏开发者还需要在代码层面上进行安全措施，如加密敏感信息、限制代码访问等
+Nói chung, Unity engine sẽ mã hóa file `global-metadata.dat` để ngăn nó bị truy cập và chỉnh sửa trực tiếp. Chỉ đến lúc runtime engine mới giải mã file và nạp vào bộ nhớ. Cách mã hóa này có thể bảo vệ file ở một mức độ nhất định, nhưng **không thể ngăn chặn hoàn toàn** đòn tấn công của hacker. Vì vậy, lập trình viên game còn cần áp dụng thêm các biện pháp bảo mật ở tầng code, như mã hóa thông tin nhạy cảm, giới hạn truy cập code, v.v.
 
-## 加密方案 
+---
 
-### unity打包后 global-metadata.dat 去哪了？ 
+## Phương án mã hóa
 
-输出Android工程路径\\unityLibrary\\src\\main\\assets\\bin\\Data\\Managed\\Metadata\\global-metadata.dat
+### Sau khi Unity đóng gói, global-metadata.dat đi đâu?
 
-### 如何监听unity打包事件? 输出Android工程路径怎么获取 ?
+`Đường dẫn Android project xuất ra\unityLibrary\src\main\assets\bin\Data\Managed\Metadata\global-metadata.dat`
 
-扩展IPostprocessBuildWithReport接口
+### Làm sao lắng nghe sự kiện đóng gói của Unity? Làm sao lấy đường dẫn Android project xuất ra?
 
-案例
+Kế thừa (extend) interface **`IPostprocessBuildWithReport`**.
+
+Ví dụ:
 
 ```csharp
 public class MyCustomBuildProcessor : IPostprocessBuildWithReport
 {
     int IOrderedCallback.callbackOrder { get { return 0; } }
 
-void IPostprocessBuildWithReport.OnPostprocessBuild( BuildReport report )
-{
-
-    //输出打包后的Android工程路径
-    Debug.Log( report.summary.outputPath );
-}
+    void IPostprocessBuildWithReport.OnPostprocessBuild( BuildReport report )
+    {
+        // In ra đường dẫn Android project sau khi đóng gói
+        Debug.Log( report.summary.outputPath );
+    }
 }
 ```
 
-### 拿到global-metadata.dat后怎么加密
+### Lấy được global-metadata.dat rồi thì mã hóa thế nào?
 
-使用异或特性对二进制文件进行加密
+Dùng **đặc tính của phép XOR** để mã hóa file nhị phân.
 ![](./README_RES/xor.gif)
 
 ```cpp
@@ -86,296 +92,134 @@ std::string Encrypt(std::string content, std::string secretKey)
     {
         content[i] ^= secretKey[i % secretKey.length()];
     }
- 
     return content;
 }
- 
+
 std::string Decrypt(std::string data, std::string secretKey)
 {
     for (UINT i = 0; i < data.length(); i++)
     {
         data[i] ^= secretKey[i % secretKey.length()];
     }
- 
     return data;
 }
 ```
 
-### 加密案例
+### Cấu trúc file sau khi mã hóa
 
-> 调用EncryptionCode函数并传入Android工程路径 对global-metadata文件进行加密混淆
+```
+[ Vùng an toàn 1024 byte ] [ 4 byte: độ dài key (kl) ] [ Mảng key ngẫu nhiên ] [ Vùng dữ liệu đã XOR ]
+```
 
-**案例加密方式图解**
+- **Vùng an toàn (safe_size = 1024 byte đầu):** giữ nguyên, KHÔNG mã hóa — vì đây là phần header của metadata (magic number, version...) mà engine cần đọc trước.
+- **Mảng key ngẫu nhiên:** gồm `kl` phần tử (kl ngẫu nhiên trong khoảng 130–140), mỗi phần tử là 1 số `uint` ngẫu nhiên lớn.
+- **4 byte đầu vùng mã hóa:** 16 bit thấp lưu độ dài key (`kl`), 16 bit cao là số ngẫu nhiên (gây nhiễu).
+- **Vùng dữ liệu:** XOR từng khối 4 byte với 1 phần tử key theo chỉ số xoay vòng `index = (i + i/kl) % kl`.
+
+Xem chi tiết code trong file [`Native.cpp`](./Native.cpp) (hàm `encrtypt_file` và `EncryptionCode`).
+
+**Sơ đồ minh họa cách mã hóa**
 ![](./README_RES/encrypt.jpg)
 
-```cpp
+### Giải mã lúc runtime
 
-char* encrtypt_file(char* src, size_t& file_size) {
-
-	//随机密钥长度
-	uniform_int_distribution<int> key_distrib(130, 140);
-	int kl = key_distrib(s_randomEngine);
-
-	//随机密钥的数组指针
-	unsigned int* p_passwordArr = new unsigned int[kl];
-	for (int i = 0; i < kl; i++)
-	{
-		p_passwordArr[i] = get_random_uint();
-	}
-
-	//加密区长度 单位：int指针
-	int klsize = (kl + 1) * sizeof(uint32_t);
-	const int safe_size = 1024;//安全区大小
-	//加密区大小
-	const size_t encrtypt_size = file_size - safe_size;
-	//申请一个新的内存卡 它将包含密码和源文件
-	char* des = (char*)malloc(file_size + klsize);
-	//将安全区代码Cpy到新的内存块
-	memcpy(des, src, safe_size);
-
-	//密文区指针
-	unsigned int* da = (unsigned int*)(des + safe_size);
-	//加密源码区指针
-	unsigned int* db = (unsigned int*)(src + safe_size);
-	//密文区首四个字节低十六位为加密密文数组长度
-	*(da++) = (get_random_uint() & 0xFFFF0000) | (kl & 0xFFFF);
-	//写入密码组
-	memcpy(da, p_passwordArr, kl * sizeof(uint32_t));
-	//指向加密区
-	da += kl;
-
-	for (size_t i = 0; i < encrtypt_size; i += 4) {
-		int index = (i + (i / kl)) % kl;
-		da[i / 4] = p_passwordArr[index] ^ db[i / 4];
-	}
-
-	file_size += klsize;
-	delete[] p_passwordArr;
-	return des;
-}
-
-void EncryptionCode(char* export_android_path)
-{
-	//wait input
-	string global_metadata_path = export_android_path;
-	if (NULL == strstr(global_metadata_path.c_str(), "global-metadata.dat")) {
-		global_metadata_path += "\\unityLibrary\\src\\main\\assets\\bin\\Data\\Managed\\Metadata\\global-metadata.dat";
-	}
-
-	//cheack file vaild
-	if (!file_exist(global_metadata_path.c_str())) {
-		Log("file not found: %s\n", global_metadata_path);
-		return;
-	}
-
-	Log("EasyObfuscation version: %s", version);
-
-	//load file
-	ifstream infile(global_metadata_path, ios::in | ios::binary | ios::ate);
-	size_t size = infile.tellg();
-	infile.seekg(0, ios::beg);
-	char* buffer = new char[size];
-	infile.read(buffer, size);
-	infile.close();
-
-	//encrtypt
-	size_t srcsize = size;
-	char* encbuffer = encrtypt_file(buffer, size);
-	ofstream outfile(global_metadata_path, ios::out | ios::binary | ios::ate);
-	if (!outfile) {
-		Log("open file fail: %s\n", global_metadata_path);
-		return;
-	}
-
-	//log
-	unsigned int* hex_buffer = (unsigned int*)buffer;
-	unsigned int* hex_encbuffer = (unsigned int*)encbuffer;
-	unsigned int src_value = get_little_endian(*hex_buffer);
-	unsigned int enc_value = get_little_endian(*hex_encbuffer);
-	Log("src: %x\tsrc buffer size: %ld\nenc: %x\tenc buffer size: %ld", src_value, srcsize, enc_value, size);
-
-	outfile.write(encbuffer, size);
-	outfile.close();
-	delete[] buffer;
-	free(encbuffer);
-
-	Log("call cpp complete.");
-}
-```
-
-### 修改unity引擎il2cpp源码 加载并还原真实文件内存
-
-> 我们需要修改 MetadataLoader.cpp 文件 
-> 对fileBuffer文件进行加工处理
-> MetadataLoader.cpp路径 C:\Program Files\Unity\Hub\Editor\2021.3.22f1\Editor\Data\il2cpp\libil2cpp\vm
-> unity的安装路径下\Editor\Data\il2cpp\libil2cpp\vm
-
-![](./README_RES/global-metedata-loader.jpg)
--------
-
-#### 第一步 先实现解密方法
+Đây là code cần **thêm vào mã nguồn engine Unity** (`MetadataLoader.cpp`) — hàm `PromiseAntiencryption`:
+- Đọc `kl` từ 4 byte đầu vùng mã hóa → đọc lại mảng key đã lưu trong file → XOR ngược lại → khôi phục metadata gốc trong bộ nhớ.
+- Vì XOR có tính đối xứng (`a ^ b ^ b = a`), giải mã dùng đúng mảng key đã lưu.
 
 ![](./README_RES/decrtypt1.jpg)
-
-```cpp
-void *PromiseAntiencryption(void *src, int64_t len)
-{
-
-    char *cp_src = (char *)src; // 以字节流形式访问文件内存buffer
-    const int safe_size = 1024; // 安全区大小
-    // 机密区首四个字节低十六位为加密密文数组长度
-    unsigned int *ip_mask = (unsigned int *)(cp_src + safe_size);
-    // 获取加密区掩码数组长度
-    int kl = (int)((*ip_mask) & 0xffff);
-    // 获取加密代码长度
-    const int64_t code_segment_size = len - sizeof(uint32_t) * (kl + 1);
-    const int64_t code_encryption_size = code_segment_size - safe_size;
-    // 计算真实代码的内存映射长度并申请一块新的内存块
-    char *buffer = (char *)malloc(code_segment_size);
-    // 将安全区代码Copy到新的内存块中
-    memcpy(buffer, cp_src, safe_size);
-    // 获取代码区地址指针
-    unsigned int *ip_data = (unsigned int *)(buffer + safe_size);
-    unsigned int *t = ip_mask + 1;//密文数组指针
-    unsigned int *d = ip_mask + kl + 1;//加密区地址指针
-    // 反加密处理
-    for (int64_t i = 0; i < code_encryption_size; i += 4)
-    {
-        *(ip_data + i / 4) = (*(t + ((i + (i / kl)) % kl))) ^ (*(d + i / 4));
-    }
-    return (void *)buffer;
-}
-```
-
-#### 第二步 调用
-
 ![](./README_RES/decrtypt2.jpg)
 
-### 完整MetadataLoader源码
+Chi tiết mã nguồn `MetadataLoader.cpp` hoàn chỉnh xem trong [README.md](./README.md).
 
-```cpp
-#include "il2cpp-config.h"
-#include "MetadataLoader.h"
-#include "os/File.h"
-#include "os/Mutex.h"
-#include "utils/MemoryMappedFile.h"
-#include "utils/PathUtils.h"
-#include "utils/Runtime.h"
-#include "utils/Logging.h"
+---
 
-#if IL2CPP_TARGET_ANDROID && IL2CPP_TINY_DEBUGGER && !IL2CPP_TINY_FROM_IL2CPP_BUILDER
-#include <stdlib.h>
-extern "C"
-{
-    void *loadAsset(const char *path, int *size, void *(*alloc)(size_t));
-}
-#elif IL2CPP_TARGET_JAVASCRIPT && IL2CPP_TINY_DEBUGGER && !IL2CPP_TINY_FROM_IL2CPP_BUILDER
-extern void *g_MetadataForWebTinyDebugger;
-#endif
+## Kỹ thuật nâng cao — chỉ giải mã đúng project được mã hóa
 
-void *PromiseAntiencryption(void *src, int64_t len)
-{
+Nếu ta chỉnh sửa trực tiếp mã nguồn engine cài trên máy, thì **những project không được mã hóa cũng sẽ bị giải mã** → các project bình thường sẽ chạy crash.
 
-    char *cp_src = (char *)src; // 以字节流形式访问文件内存buffer
-    const int safe_size = 1024; // 安全区大小
-    // 机密区首四个字节低十六位为加密密文数组长度
-    unsigned int *ip_mask = (unsigned int *)(cp_src + safe_size);
-    // 获取加密区掩码数组长度
-    int kl = (int)((*ip_mask) & 0xffff);
-    // 获取加密代码长度
-    const int64_t code_segment_size = len - sizeof(uint32_t) * (kl + 1);
-    const int64_t code_encryption_size = code_segment_size - safe_size;
-    // 计算真实代码的内存映射长度并申请一块新的内存块
-    char *buffer = (char *)malloc(code_segment_size);
-    // 将安全区代码Copy到新的内存块中
-    memcpy(buffer, cp_src, safe_size);
-    // 获取代码区地址指针
-    unsigned int *ip_data = (unsigned int *)(buffer + safe_size);
-    unsigned int *t = ip_mask + 1;//密文数组指针
-    unsigned int *d = ip_mask + kl + 1;//加密区地址指针
-    // 反加密处理
-    for (int64_t i = 0; i < code_encryption_size; i += 4)
-    {
-        *(ip_data + i / 4) = (*(t + ((i + (i / kl)) % kl))) ^ (*(d + i / 4));
-    }
-    return (void *)buffer;
-}
+**Cách xử lý:** Mỗi lần đóng gói, Unity copy một bản mã nguồn IL2CPP vào `\unityLibrary\src\main\Il2CppOutputProject\`. Vì vậy ta chỉ cần **thay thế (copy đè) file `MetadataLoader` đã chỉnh sửa** vào thư mục project *sau khi đóng gói* là được — thao tác này do hàm `OverrideLoader` trong [`Native.cpp`](./Native.cpp) đảm nhiệm.
 
-extern void *g_cacheFileHeader = NULL;
-extern void *g_cacheDecodeHeader = NULL;
-void *il2cpp::vm::MetadataLoader::LoadMetadataFile(const char *fileName)
-{
-#if IL2CPP_TARGET_ANDROID && IL2CPP_TINY_DEBUGGER && !IL2CPP_TINY_FROM_IL2CPP_BUILDER
-    std::string resourcesDirectory = utils::PathUtils::Combine(utils::StringView<char>("Data"), utils::StringView<char>("Metadata"));
+> Lưu ý: mã nguồn IL2CPP khác nhau giữa các phiên bản Unity, nên code có kiểm tra version engine để tránh ghi đè sai gây crash. Bản này mặc định nhắm **Unity 2022.3.58f1** (xem mục bên dưới).
 
-    std::string resourceFilePath = utils::PathUtils::Combine(resourcesDirectory, utils::StringView<char>(fileName, strlen(fileName)));
+---
 
-    int size = 0;
-    return loadAsset(resourceFilePath.c_str(), &size, malloc);
-#elif IL2CPP_TARGET_JAVASCRIPT && IL2CPP_TINY_DEBUGGER && !IL2CPP_TINY_FROM_IL2CPP_BUILDER
-    return g_MetadataForWebTinyDebugger;
-#else
-    std::string resourcesDirectory = utils::PathUtils::Combine(utils::Runtime::GetDataDir(), utils::StringView<char>("Metadata"));
+## Dùng cho Unity 2022.3.58f1
 
-    std::string resourceFilePath = utils::PathUtils::Combine(resourcesDirectory, utils::StringView<char>(fileName, strlen(fileName)));
+Bản gốc chỉ hỗ trợ Unity 2021.3.22f1. Repo này đã được điều chỉnh để chạy trên **Unity 2022.3.58f1**:
 
-    int error = 0;
-    os::FileHandle *handle = os::File::Open(resourceFilePath, kFileModeOpen, kFileAccessRead, kFileShareRead, kFileOptionsNone, &error);
-    if (error != 0)
-    {
-        utils::Logging::Write("ERROR: Could not open %s", resourceFilePath.c_str());
-        return NULL;
-    }
+1. **Kiểm tra version trong `Native.cpp`** đã đổi từ `"2021.3.22f1"` sang `"2022.3.58f1"`. Offset `0x12` và độ dài `11` byte giữ nguyên vì hai chuỗi cùng dài 11 ký tự.
+   - Nếu muốn dùng cho **mọi patch 2022.3.x**, sửa dòng kiểm tra thành so 6 byte đầu:
+     `File::Extract(..., 0x12, 6) != "2022.3"`.
+2. **3 file engine đã chuẩn bị sẵn** trong thư mục [`loader_2022.3.58f1/`](./loader_2022.3.58f1):
+   - `vm_MetadataLoader.cpp` — đã ghép hàm `PromiseAntiencryption` + hook giải mã (dựa trên baseline 2022.3.58f1).
+   - `utils_MemoryMappedFile.cpp` và `utils_MemoryMappedFile.h` — bản **stock** của 2022.3.58f1 (không sửa gì; giống hệt bản 2021.3 nên chỉ copy đè đúng phiên bản engine).
 
-    void *fileBuffer = g_cacheFileHeader = utils::MemoryMappedFile::Map(handle);
+> **Đối chiếu:** `MetadataLoader.cpp` của 2022.3.58f1 gần như giống hệt bản 2021.3.22f1, và `MemoryMappedFile.cpp/.h` thì **giống byte-for-byte** giữa hai bản — nên việc port sang 2022.3 rất nhỏ, chỉ nằm ở `MetadataLoader.cpp`.
 
-    int ero;
-    int64_t length = os::File::GetLength(handle, &ero);
-    void *decBuffer = g_cacheDecodeHeader = PromiseAntiencryption(fileBuffer, length);
+### Cách áp dụng
+1. Build lại DLL `EasyObfuscation` từ `Il2cppEncrtypt.sln` (Release x64) và thay vào `Assets/EasyObfuscation/Editor/`.
+2. Copy 3 file trong `loader_2022.3.58f1/` vào `Assets/EasyObfuscation/Editor/local/` (đè lên bản cũ), giữ đúng tên: `vm_MetadataLoader.cpp`, `utils_MemoryMappedFile.cpp`, `utils_MemoryMappedFile.h`.
+3. Build Android project bằng Unity 2022.3.58f1 như bình thường. Hook `OverrideLoader` + `EncryptionCode` sẽ tự chạy sau build.
 
-    os::File::Close(handle, &error);
-    if (error != 0)
-    {
-        utils::MemoryMappedFile::Unmap(fileBuffer);
-        fileBuffer = NULL;
-        return NULL;
-    }
+> Nếu bạn dùng một patch 2022.3 khác (VD 2022.3.22f1): lấy `MetadataLoader.cpp` / `MemoryMappedFile.cpp/.h` gốc từ `Unity\Editor\Data\il2cpp\libil2cpp\` của bản đó, áp lại cùng phần sửa trong `vm_MetadataLoader.cpp`, và đổi chuỗi version tương ứng (hoặc dùng cách so 6 byte prefix ở trên).
 
-    return decBuffer;
-#endif
-}
+---
 
-void il2cpp::vm::MetadataLoader::UnloadMetadataFile(void *fileBuffer)
-{
+## Cấu trúc dự án & giải thích các file
 
-    if (g_cacheDecodeHeader == fileBuffer)
-    {
-        free(fileBuffer);
-        fileBuffer = g_cacheFileHeader;
-    }
+Dự án được build thành một **DLL Windows** (dùng trong Unity Editor lúc đóng gói game), export ra 3 hàm C.
 
-#if IL2CPP_TARGET_ANDROID && IL2CPP_TINY_DEBUGGER && !IL2CPP_DEBUGGER_TESTS
-    free(fileBuffer);
-#else
-    bool success = il2cpp::utils::MemoryMappedFile::Unmap(fileBuffer);
-    NO_UNUSED_WARNING(success);
-    IL2CPP_ASSERT(success);
-#endif
-}
+| File | Mục đích |
+|------|----------|
+| **`Native.h`** | Khai báo 3 hàm export DLL (`OverrideLoader`, `EncryptionCode`, `SetDisplayLog`) và kiểu callback log. |
+| **`Native.cpp`** | Phần lõi — chứa toàn bộ logic mã hóa file và thay thế mã nguồn engine. |
+| **`File.hpp`** | Tiện ích đọc file nhị phân: `ReadBytes`, `Extract` (đọc một đoạn byte), `Contain` (kiểm tra chuỗi có trong file). |
+| **`dllmain.cpp`** | Entry point chuẩn của DLL Windows. |
+| **`pch.h` / `framework.h` / `pch.cpp`** | Precompiled header, include `windows.h`, tắt cảnh báo CRT. |
+| **`Il2cppEncrtypt.sln` / `.vcxproj*`** | File project/solution Visual Studio để build DLL. |
+| **`plugins/EasyObfuscation.unitypackage`** | Package cài vào Unity, chứa DLL này + script Editor tự động gọi lúc build. |
+
+### 3 hàm export của DLL
+
+| Hàm | Chức năng |
+|-----|-----------|
+| `SetDisplayLog(callback)` | Đăng ký callback để in log ra Unity Console. |
+| `OverrideLoader(path)` | Copy đè các file engine đã chỉnh sửa (`MetadataLoader.cpp`, `MemoryMappedFile.*`) vào Android project để biết cách **giải mã** lúc runtime. |
+| `EncryptionCode(path)` | **Mã hóa** file `global-metadata.dat` trong Android project. |
+
+---
+
+## Luồng sử dụng tổng thể
 
 ```
+Unity build Android
+      ↓
+IPostprocessBuildWithReport (script C# lấy đường dẫn output)
+      ↓
+Gọi DLL:
+  OverrideLoader(path)   → thay mã nguồn engine để biết cách GIẢI MÃ lúc chạy
+  EncryptionCode(path)   → MÃ HÓA file global-metadata.dat
+      ↓
+APK build ra: file metadata đã bị mã hóa, engine tự giải mã trong RAM lúc chạy
+      ↓
+Il2CppDumper mở file → thấy dữ liệu rác → không dump được code ✅
+```
 
-### 小知识 MemoryMappedFile 是个啥?
+---
 
-> 内存映射文件 即： 一块内存和一个文件相映射对应
-> 内存映射文件与虚拟内存有些类似，通过内存映射文件可以保留一个地址空间的区域，同时将物理存储器提交给此区域，只是内存文件映射的物理存储器来自一个已经存在于磁盘上的文件，而非系统的页文件，而且在对该文件进行操作之前必须首先对文件进行映射，就如同将整个文件从磁盘加载到内存
+## Đánh giá & lưu ý bảo mật
 
-### 进阶技巧
-如果我们直接修改引擎源码 那么没有加密的项目也会被解密 这样的话正常的项目就会运行崩溃 解密失败 
+**Điểm mạnh:** đơn giản, nhẹ, gần như không ảnh hưởng hiệu năng runtime; ý tưởng thay mã nguồn engine theo từng lần build rất hay.
 
-#### 怎么处理呢?
-经过长时间的测试和摸索 我发现  Android输出工程目录下\\unityLibrary\\src\\main\\Il2CppOutputProject\\ 里面有一份Il2Cpp的源码,每次打包时 unity会Copy一份引擎源码到这个工程目录下 所以我们只需要将一份修改后的MetedataLoader脚本在打包后进行替换即可
+**Điểm yếu:**
+- **Key nằm ngay trong file** → người phân tích có kinh nghiệm có thể tự viết script giải mã (đọc `kl`, đọc mảng key, XOR ngược) mà không cần engine.
+- XOR cipher yếu, chỉ chống được công cụ tự động (Il2CppDumper) chứ không chống được phân tích thủ công hoặc dump memory lúc runtime.
+- Phụ thuộc **đúng một phiên bản Unity** (2021.3.22f1).
 
-#### 感谢观看! 至此 Go! 行动起来吧 
+Đây là kỹ thuật **anti-tamper / obfuscation cơ bản** (gia cố APK), mục đích làm khó chứ không phải bảo mật tuyệt đối.
+
+---
+
+#### Cảm ơn đã theo dõi! Go! Hành động ngay thôi!
 ![](./README_RES/go.gif)
-
